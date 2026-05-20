@@ -58,6 +58,7 @@ import { BrowserMultiFormatReader } from "@zxing/browser";
 import { BarcodeFormat, DecodeHintType, NotFoundException } from "@zxing/library";
 import { DashboardCharts } from "./components/DashboardCharts";
 import { BottomNavigation } from "./components/BottomNavigation";
+import { MenuPage } from "./components/MenuPage";
 import { cn } from "./lib/utils";
 import { 
   CATEGORIES_COL,
@@ -3837,8 +3838,8 @@ function LoginForm({ onLogin, notify }) {
   };
 
   return (
-    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0d0820", padding: 20 }}>
-      <div style={{ width: "100%", maxWidth: 440, background: "#fff", borderRadius: 24, padding: 40, boxShadow: "0 20px 50px #00000066", textAlign: "center" }}>
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 sm:bg-[#0d0820] p-0 sm:p-5">
+      <div className="w-full min-h-screen sm:min-h-0 sm:max-w-[440px] bg-white sm:rounded-[24px] p-6 sm:p-10 flex flex-col justify-center sm:block text-center shadow-none sm:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
         <div style={{ width: 64, height: 64, borderRadius: 20, background: "linear-gradient(135deg,#6c3bff,#a855f7)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px", boxShadow: "0 10px 20px #6c3bff44" }}>
           <Boxes size={32} color="#fff" />
         </div>
@@ -4084,7 +4085,7 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0d0820" }}>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Loader2 size={42} color="#6c3bff" className="animate-spin" />
       </div>
     );
@@ -4096,107 +4097,115 @@ export default function App() {
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
       <Toasts toasts={toasts} />
-      {isMobile && side && (
-        <div 
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[40]"
-          onClick={() => setSide(false)}
-        />
-      )}
-      <aside className={`sidebar ${isMobile ? 'sidebar-mobile' : 'sidebar-desktop'}`} style={{ width: 256, transform: side ? "translateX(0)" : "translateX(-100%)", marginLeft: !isMobile && !side ? -256 : 0 }}>
-        <div className="p-5 border-b border-white/5 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl shrink-0 bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
-              <Boxes size={22} color="#fff" />
-            </div>
-            <div>
-              <div className="text-white font-black text-sm tracking-tight">Ammarah</div>
-              <div className="text-violet-400 font-extrabold text-[9px] tracking-[0.15em] uppercase">Inventory Pro</div>
+      
+      {/* Sidebar: Only render on Desktop. On mobile we use the native-feeling BottomNavigation + Menu launcher page. */}
+      {!isMobile && (
+        <aside className="sidebar sidebar-desktop" style={{ width: 256, marginLeft: side ? 0 : -256 }}>
+          <div className="p-5 border-b border-white/5 flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl shrink-0 bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                <Boxes size={22} color="#fff" />
+              </div>
+              <div>
+                <div className="text-white font-black text-sm tracking-tight">Ammarah</div>
+                <div className="text-violet-400 font-extrabold text-[9px] tracking-[0.15em] uppercase">Inventory Pro</div>
+              </div>
             </div>
           </div>
-          {isMobile && (
-            <button onClick={() => setSide(false)} className="bg-transparent border-none text-slate-400 p-1 cursor-pointer active:scale-95 transition-transform">
-              <X size={20} />
-            </button>
-          )}
-        </div>
-        <div className="mx-3 my-2 bg-white/5 rounded-xl p-3 backdrop-blur-sm border border-white/5">
-          <div className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.08em] mb-2 text-center">Live Unit Status</div>
-          <div className="flex gap-2 justify-around">
-            {[{ v: pending, label: "PENDING", color: "text-amber-500" }, { v: inStock, label: "IN STOCK", color: "text-emerald-500" }, { v: appState.units.length, label: "TOTAL", color: "text-violet-400" }].map((s) => (
-              <div key={s.label} className="text-center flex-1">
-                <div className={`text-lg font-black ${s.color} leading-none mb-1`}>{s.v}</div>
-                <div className={`text-[8px] ${s.color} opacity-70 font-extrabold uppercase`}>{s.label}</div>
+          <div className="mx-3 my-2 bg-white/5 rounded-xl p-3 backdrop-blur-sm border border-white/5">
+            <div className="text-[9px] text-slate-400 font-bold uppercase tracking-[0.08em] mb-2 text-center">Live Unit Status</div>
+            <div className="flex gap-2 justify-around">
+              {[{ v: pending, label: "PENDING", color: "text-amber-500" }, { v: inStock, label: "IN STOCK", color: "text-emerald-500" }, { v: appState.units.length, label: "TOTAL", color: "text-violet-400" }].map((s) => (
+                <div key={s.label} className="text-center flex-1">
+                  <div className={`text-lg font-black ${s.color} leading-none mb-1`}>{s.v}</div>
+                  <div className={`text-[8px] ${s.color} opacity-70 font-extrabold uppercase`}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <nav className="no-scrollbar flex-1 px-3 py-2 overflow-y-auto">
+            {NAV_SECTIONS.map((section) => (
+              <div key={section.label} className="mb-6">
+                <div className="text-[10px] font-black text-slate-500 tracking-widest px-3 mb-2 uppercase select-none opacity-50">{section.label}</div>
+                <div className="space-y-1">
+                  {section.items.map((n) => {
+                    const active = page === n.id;
+                    if (n.adminOnly && !isAdmin) return null;
+                    return (
+                      <button 
+                        key={n.id} 
+                        onClick={() => { setPage(n.id); }} 
+                        className={cn(
+                          "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group relative",
+                          active 
+                            ? "bg-indigo-600 text-white shadow-lg shadow-indigo-900/20" 
+                            : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                        )}
+                      >
+                        <n.icon size={18} strokeWidth={active ? 2.5 : 2} className={cn("transition-transform", active && "scale-110")}/>
+                        <span className="font-bold tracking-tight flex-1 text-left">{n.label}</span>
+                        {n.id === "scan" && pending > 0 && (
+                          <span className="bg-amber-500 text-white text-[10px] font-black h-5 min-w-[20px] px-1 flex items-center justify-center rounded-lg shadow-sm">
+                            {pending}
+                          </span>
+                        )}
+                        {n.badge && !(n.id === "scan" && pending > 0) && (
+                          <span className="bg-white/20 text-white text-[10px] font-black h-5 min-w-[20px] px-1 flex items-center justify-center rounded-lg">
+                            {n.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             ))}
-          </div>
-        </div>
-        <nav className="no-scrollbar flex-1 px-3 py-2 overflow-y-auto">
-          {NAV_SECTIONS.map((section) => (
-            <div key={section.label} className="mb-6">
-              <div className="text-[10px] font-black text-slate-500 tracking-widest px-3 mb-2 uppercase select-none opacity-50">{section.label}</div>
-              <div className="space-y-1">
-                {section.items.map((n) => {
-                  const active = page === n.id;
-                  if (n.adminOnly && !isAdmin) return null;
-                  return (
-                    <button 
-                      key={n.id} 
-                      onClick={() => { setPage(n.id); if (isMobile) setSide(false); }} 
-                      className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group relative",
-                        active 
-                          ? "bg-indigo-600 text-white shadow-lg shadow-indigo-900/20" 
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                      )}
-                    >
-                      <n.icon size={18} strokeWidth={active ? 2.5 : 2} className={cn("transition-transform", active && "scale-110")}/>
-                      <span className="font-bold tracking-tight flex-1 text-left">{n.label}</span>
-                      {n.id === "scan" && pending > 0 && (
-                        <span className="bg-amber-500 text-white text-[10px] font-black h-5 min-w-[20px] px-1 flex items-center justify-center rounded-lg shadow-sm">
-                          {pending}
-                        </span>
-                      )}
-                      {n.badge && !(n.id === "scan" && pending > 0) && (
-                        <span className="bg-white/20 text-white text-[10px] font-black h-5 min-w-[20px] px-1 flex items-center justify-center rounded-lg">
-                          {n.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+          </nav>
+          <div className="p-4 border-t border-white/5 pb-4">
+            <div className="flex items-center gap-3">
+              {user.photoURL ? (
+                <img src={user.photoURL} alt="" className="w-10 h-10 rounded-xl shrink-0 object-cover" />
+              ) : (
+                <div className="w-10 h-10 rounded-xl shrink-0 bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-sm font-black text-white shadow-inner">
+                  {user.displayName?.charAt(0) || user.email?.charAt(0) || "U"}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="text-slate-200 text-sm font-bold truncate">{user.displayName || "Inventory User"}</div>
+                <div className="text-slate-500 text-[10px] truncate">{user.email}</div>
               </div>
+              <button onClick={handleLogout} className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 rounded-lg transition-colors cursor-pointer bg-transparent border-none">
+                <LogOut size={16} />
+              </button>
             </div>
-          ))}
-        </nav>
-        <div className="p-4 border-t border-white/5 pb-[calc(env(safe-area-inset-bottom)+96px)] md:pb-4">
-          <div className="flex items-center gap-3">
-            {user.photoURL ? (
-              <img src={user.photoURL} alt="" className="w-10 h-10 rounded-xl shrink-0 object-cover" />
-            ) : (
-              <div className="w-10 h-10 rounded-xl shrink-0 bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-sm font-black text-white shadow-inner">
-                {user.displayName?.charAt(0) || user.email?.charAt(0) || "U"}
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="text-slate-200 text-sm font-bold truncate">{user.displayName || "Inventory User"}</div>
-              <div className="text-slate-500 text-[10px] truncate">{user.email}</div>
-            </div>
-            <button onClick={handleLogout} className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 rounded-lg transition-colors cursor-pointer bg-transparent border-none">
-              <LogOut size={16} />
-            </button>
           </div>
-        </div>
-      </aside>
+        </aside>
+      )}
+
       <div className="content-wrapper">
         <header className="main-header sticky top-0">
           <div className="flex items-center gap-3">
-            <button onClick={() => setSide((s) => !s)} className="p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors shrink-0">
-              <Menu size={20} />
-            </button>
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <span className="text-indigo-600 font-extrabold hidden sm:inline">Ammarah Pro</span>
-              <span className="hidden sm:inline text-slate-300"><ChevronRight size={14} /></span>
-              <span className="text-slate-900 truncate max-w-[140px]">{allNav.find((n) => n.id === page)?.label}</span>
+            {!isMobile ? (
+              <button onClick={() => setSide((s) => !s)} className="p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors shrink-0 border-none cursor-pointer">
+                <Menu size={20} />
+              </button>
+            ) : (
+              // On mobile, show a beautiful "Back to system menu" button when on a subpage
+              !["dashboard", "scan", "sales", "units", "menu"].includes(page) && (
+                <button 
+                  onClick={() => setPage("menu")}
+                  className="flex items-center gap-1.5 text-indigo-600 font-extrabold text-xs py-2 px-3.5 bg-indigo-50 hover:bg-indigo-100 rounded-xl active:scale-95 transition-all border-none cursor-pointer"
+                >
+                  ← Back
+                </button>
+              )
+            )}
+            <div className="flex items-center gap-1 text-sm font-semibold">
+              <span className="text-indigo-600 font-extrabold text-xs tracking-tight sm:text-sm">Ammarah Pro</span>
+              <span className="text-slate-300"><ChevronRight size={14} /></span>
+              <span className="text-slate-900 truncate max-w-[140px] text-xs sm:text-sm font-bold">
+                {page === "menu" ? "System Menu" : (allNav.find((n) => n.id === page)?.label || page)}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -4211,8 +4220,10 @@ export default function App() {
             <NotificationBell notifications={notifications} onOpenNotification={handleOpenNotification} />
           </div>
         </header>
+
         <main className={`main-content ${isMobile ? 'safe-bottom' : ''}`}>
           {page === "dashboard" && <DashboardPage state={appState} goTo={setPage} user={user} />}
+          {page === "menu" && <MenuPage setPage={setPage} isAdmin={isAdmin} isSuperAdmin={isSuperAdmin} onLogout={handleLogout} pending={pending} state={appState} />}
           {page === "analytics" && <AnalyticsPage state={appState} />}
           {page === "addstock" && <AddStockPage state={appState} dispatch={dispatch} goTo={setPage} notify={notify} />}
           {page === "scan" && <WarehouseScanPage state={appState} dispatch={dispatch} notify={notify} user={user} />}
