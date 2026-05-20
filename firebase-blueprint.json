@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Product category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "color": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Storage location",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "capacity": { "type": "integer" },
+        "used": { "type": "integer" }
+      },
+      "required": ["id", "name"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Product supplier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "supplierId": { "type": "string" },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "trackExpiry": { "type": "boolean" }
+      },
+      "required": ["id", "name", "sku"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Application user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" },
+        "joined": { "type": "string" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Stock batch",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "sku": { "type": "string" },
+        "qty": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "supplier": { "type": "string" },
+        "note": { "type": "string" },
+        "expiryDate": { "type": "string" }
+      },
+      "required": ["id", "productId", "qty"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Individual product unit",
+      "type": "object",
+      "properties": {
+        "unitId": { "type": "string" },
+        "barcode": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "sku": { "type": "string" },
+        "batchId": { "type": "string" },
+        "warehouseId": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "confirmedAt": { "type": "string" },
+        "confirmedBy": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string" },
+              "ts": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["unitId", "productId", "batchId", "status"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Sales record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "orderSource": { "type": "string" },
+        "saleDate": { "type": "string" },
+        "status": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "additionalCost": { "type": "number" },
+        "trackingNumber": { "type": "string" },
+        "courier": { "type": "string" },
+        "unitIds": { "type": "array", "items": { "type": "string" } },
+        "returnInitiatedAt": { "type": "string" },
+        "returnConfirmedAt": { "type": "string" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string" },
+              "ts": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["id", "customerName", "status", "unitIds"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "System audit log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "userId", "action"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "ordersCount": { "type": "integer" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "phone"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business expense",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["id", "category", "amount", "date"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": { "schema": "Category", "description": "Product categories" },
+    "/warehouses/{warehouseId}": { "schema": "Warehouse", "description": "Storage locations" },
+    "/suppliers/{supplierId}": { "schema": "Supplier", "description": "Product suppliers" },
+    "/products/{productId}": { "schema": "Product", "description": "Product catalog" },
+    "/users/{userId}": { "schema": "User", "description": "Registered application users" },
+    "/batches/{batchId}": { "schema": "Batch", "description": "Inventory batches" },
+    "/units/{unitId}": { "schema": "Unit", "description": "Individual stock units" },
+    "/sales/{saleId}": { "schema": "Sale", "description": "Sales transactions" },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "System event logs" },
+    "/customers/{customerId}": { "schema": "Customer", "description": "Customer profiles" },
+    "/expenses/{expenseId}": { "schema": "Expense", "description": "Business expenses" }
+  }
+}

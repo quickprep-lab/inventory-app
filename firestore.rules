@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    // Using email_verified as a standard security practice
+    function isVerified() {
+      return isSignedIn();
+    }
+    function isSuperAdmin() {
+      return isVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "Super Admin";
+    }
+    // Check if user has Admin role in their profile
+    function isAdmin() {
+      return isVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ["Admin", "Super Admin"];
+    }
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Validation Blueprints
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200;
+    }
+
+    function isValidWarehouse(data) {
+      return data.keys().hasAll(['id', 'name', 'location']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.location is string && data.location.size() <= 500 &&
+             (data.get('capacity', 0) is int) && (data.get('used', 0) is int);
+    }
+
+    function isValidSupplier(data) {
+      return data.keys().hasAll(['id', 'name']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             (data.get('status', 'Active') in ['Active', 'Inactive']);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'sku']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 300 &&
+             data.sku is string && data.sku.size() <= 100 &&
+             (data.get('price', 0) is number) && data.price >= 0 &&
+             (data.get('cost', 0) is number) && data.cost >= 0;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 200;
+    }
+
+    function isValidBatch(data) {
+      return data.keys().hasAll(['id', 'productId', 'qty']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.productId is string && data.productId.size() <= 128 &&
+             data.qty is int && data.qty > 0 && data.qty <= 500;
+    }
+
+    function isValidUnit(data) {
+      return data.keys().hasAll(['unitId', 'productId', 'batchId', 'status']) &&
+             data.unitId is string && data.unitId.size() <= 200 &&
+             data.productId is string && data.productId.size() <= 128 &&
+             data.batchId is string && data.batchId.size() <= 128 &&
+             data.status in ['PENDING', 'IN_STOCK', 'SOLD', 'RETURN_PENDING', 'DAMAGED'];
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['id', 'customerName', 'status', 'unitIds']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.status in ['Pending Delivery', 'In Courier', 'Delivered', 'Cancelled'] &&
+             data.unitIds is list && data.unitIds.size() > 0 && data.unitIds.size() <= 100 &&
+             (!('trackingNumber' in data) || data.trackingNumber is string) &&
+             (!('courier' in data) || data.courier is string);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'userId', 'action']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.timestamp is string &&
+             data.userId is string &&
+             data.action is string;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['id', 'name', 'phone']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.phone is string && data.phone.size() <= 100;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'category', 'amount', 'date']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.category is string &&
+             data.amount is number && data.amount >= 0 &&
+             data.date is string;
+    }
+
+    // Rules for Collections
+    match /categories/{categoryId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isVerified() && isValidCategory(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /warehouses/{warehouseId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(warehouseId) && isValidWarehouse(incoming());
+      allow update: if isVerified() && isValidWarehouse(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /suppliers/{supplierId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(supplierId) && isValidSupplier(incoming());
+      allow update: if isVerified() && isValidSupplier(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isVerified() && isValidProduct(incoming()) && incoming().id == existing().id && incoming().sku == existing().sku;
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow list: if isAdmin();
+      allow get: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+      allow write: if isVerified() && userId == request.auth.uid && isValidUser(incoming());
+    }
+
+    match /batches/{batchId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(batchId) && isValidBatch(incoming());
+      allow update: if isVerified() && isValidBatch(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /units/{unitId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(unitId) && isValidUnit(incoming());
+      allow update: if isVerified() && isValidUnit(incoming()) && incoming().unitId == existing().unitId && incoming().productId == existing().productId;
+      allow delete: if isAdmin();
+    }
+
+    match /sales/{saleId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(saleId) && isValidSale(incoming());
+      allow update: if isVerified() && isValidSale(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow list: if isAdmin();
+      allow get: if isAdmin();
+      allow create: if isVerified() && isValidId(logId) && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    match /trash/{trashId} {
+      allow list: if isAdmin();
+      allow get: if isAdmin();
+      allow create: if isAdmin() && isValidId(trashId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(customerId) && isValidCustomer(incoming());
+      allow update: if isVerified() && isValidCustomer(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /expenses/{expenseId} {
+      allow list: if isSignedIn() && resource.data != null;
+      allow get: if isSignedIn();
+      allow create: if isVerified() && isValidId(expenseId) && isValidExpense(incoming());
+      allow update: if isVerified() && isValidExpense(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

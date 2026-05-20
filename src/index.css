@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-hidden h-full;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-sm;
+  }
+  
+  .safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 72px);
+  }
+
+  .nav-blur {
+    @apply bg-white/70 backdrop-blur-xl border-t border-slate-100;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.sidebar {
+  @apply transition-all duration-300 ease-in-out shadow-xl z-50 flex flex-col;
+}
+.sidebar-mobile {
+  @apply fixed inset-y-0 left-0 h-full bg-[#0d0820];
+}
+.sidebar-desktop {
+  @apply relative flex-shrink-0 bg-[#0d0820];
+}
+
+.content-wrapper {
+  @apply flex-1 flex flex-col h-full overflow-hidden w-full relative;
+}
+
+.main-header {
+  @apply bg-white border-b border-slate-100 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm shrink-0 whitespace-nowrap z-30 transition-all;
+}
+
+.main-content {
+  @apply flex-1 overflow-y-auto p-4 md:p-6 transition-all;
+}
+
+.table-responsive {
+  @apply block w-full overflow-x-auto whitespace-nowrap;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-slate-400 transition-colors;
+}
